@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI in Schools · Japan & Vietnam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   1) PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL IN THE SCRIPT
+      AT THE BOTTOM OF THIS FILE (const SCRIPT_URL = "...")
+   ========================================================= */
+:root{
+  --ink:#1f2a44; --muted:#5b6782; --line:#d5ddec; --paper:#fffdf8; --bg:#eef2f9;
+  --blue:#3b82f6; --teal:#14b8a6; --purple:#8b5cf6; --pink:#ec4899; --amber:#f4a20c; --green:#16a34a; --red:#dc2626;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Lexend',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+
+/* header */
+header.hero{background:linear-gradient(120deg,#e0f2fe,#ede9fe 55%,#fce7f3);border-bottom:1px solid #dfe5f2}
+.hero .wrap{display:flex;align-items:center;gap:20px;padding-top:22px;padding-bottom:22px}
+.hero svg.robot{flex:0 0 auto;width:96px;height:96px}
+.kicker{font-weight:700;color:var(--purple);font-size:12px;letter-spacing:.12em}
+.hero h1{margin:2px 0 4px;font-size:clamp(28px,6vw,40px);line-height:1.05;color:#1e3a8a;font-weight:800}
+.hero h1 span{color:var(--purple)}
+.hero p{margin:0;color:var(--muted);font-weight:600}
+.flags{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700;font-size:14px;flex-wrap:wrap}
+.flag{width:30px;height:20px;border-radius:3px;box-shadow:0 0 0 1px #e5e7eb}
+.vs{background:#fff;border-radius:99px;padding:2px 10px;color:var(--purple);font-size:12px}
+
+/* nav */
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid #e2e8f5}
+.tabs .wrap{display:flex;gap:6px;padding-top:10px;padding-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;border:2px solid transparent;background:#f3f5fa;border-radius:12px;padding:8px 12px;cursor:pointer;text-align:left;min-width:0}
+.tab .t{display:block;font-weight:800;font-size:12px;letter-spacing:.06em}
+.tab .s{display:block;font-size:12px;color:var(--muted);white-space:nowrap}
+.tab[aria-selected="true"]{background:#fff;border-color:currentColor;box-shadow:0 3px 0 currentColor}
+.tab.start{color:var(--teal)} .tab.a{color:var(--blue)} .tab.b{color:var(--pink)} .tab.c{color:var(--purple)} .tab.send{color:var(--amber)}
+.tab .s .n{font-weight:700;color:var(--ink)}
+.tab.done .t::after{content:" ✓"}
+
+/* panels */
+main{padding:22px 0 60px}
+.panel{display:none}
+.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.tag{color:#fff;font-weight:800;border-radius:8px;padding:3px 10px;font-size:13px;letter-spacing:.04em}
+.sec h2{margin:0;font-size:22px}
+.card{background:var(--paper);border:2px solid #e2e8f5;border-radius:18px;padding:18px;margin-bottom:16px}
+.qhead{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.qicon{flex:0 0 46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center}
+.qhead .k{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.qhead h3{margin:0;font-size:18px}
+.vnfirst{display:inline-block;background:#fff7e6;color:#b45309;border:1.5px solid #fcd34d;border-radius:99px;font-size:11px;font-weight:700;padding:1px 8px;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.prompt{margin:0 0 14px;color:#33405e;font-size:15px}
+label.lab{display:block;font-weight:700;font-size:13px;color:var(--muted);margin:12px 0 6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{position:relative}
+.field .cap{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:10px 10px 0 0;width:max-content}
+.field.jp .cap{background:#fde8ea;color:#b4232f}
+.field.vn .cap{background:#fff3d6;color:#a35f00}
+.field .cap .flag{width:18px;height:12px}
+textarea,input[type=text],input[type=date]{width:100%;border:1.5px solid var(--line);border-radius:0 12px 12px 12px;padding:10px 12px;background:#fff;font-size:15px;resize:vertical;min-height:72px;transition:border-color .15s, box-shadow .15s}
+input[type=text],input[type=date]{min-height:0;border-radius:12px}
+.single textarea{border-radius:12px;min-height:60px}
+textarea:focus,input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px #ede9fe}
+.field.jp textarea:focus{border-color:#e63946;box-shadow:0 0 0 3px #fde8ea}
+.field.vn textarea:focus{border-color:var(--amber);box-shadow:0 0 0 3px #fff3d6}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choices label{cursor:pointer}
+.choices input{position:absolute;opacity:0;pointer-events:none}
+.choices span{display:inline-block;border:2px solid var(--line);border-radius:99px;padding:6px 16px;font-weight:700;color:var(--muted);background:#fff;transition:.15s}
+.choices input:checked + span{border-color:var(--purple);background:var(--purple);color:#fff}
+.choices input:focus-visible + span{box-shadow:0 0 0 3px #ede9fe}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.three .cap{display:block;text-align:center;font-weight:800;font-size:13px;padding:6px;border-radius:10px 10px 0 0}
+.three textarea{border-radius:0 0 12px 12px;min-height:96px}
+.rules{display:grid;grid-template-columns:38px 1fr 1fr;gap:10px;align-items:stretch}
+.rules .n{border-radius:10px;color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+.rules textarea{border-radius:12px;min-height:72px}
+.rules .h{font-size:12px;font-weight:800;color:var(--muted)}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.meta label{font-size:13px;font-weight:700;color:var(--muted)}
+.meta input{margin-top:6px}
+.req{color:var(--red)}
+.howto{display:flex;gap:18px;align-items:center}
+.howto ol{margin:0;padding-left:20px}
+.howto li{margin-bottom:6px}
+.howto b{color:var(--purple)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chips span{background:#fef3c7;color:#92400e;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600}
+.navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.btn{border:0;border-radius:99px;padding:11px 20px;font-weight:700;cursor:pointer;background:#e7ebf5;color:var(--ink)}
+.btn.primary{background:var(--purple);color:#fff;box-shadow:0 3px 0 #6d28d9}
+.btn.go{background:var(--amber);color:#fff;box-shadow:0 3px 0 #b45309;font-size:17px;padding:14px 28px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 16px}
+.summary div{background:#fff;border:2px solid #e2e8f5;border-radius:14px;padding:12px}
+.summary b{display:block;font-size:22px}
+.summary small{color:var(--muted);font-weight:600}
+.bar{height:8px;background:#e7ebf5;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.status{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:600;display:none}
+.status.show{display:block}
+.status.ok{background:#dcfce7;color:#166534}
+.status.err{background:#fee2e2;color:#991b1b}
+.status.wait{background:#ede9fe;color:#5b21b6}
+.saved{font-size:12px;color:var(--muted);text-align:right;margin-top:-6px}
+footer{text-align:center;color:#97a3bd;font-size:12px;padding:20px}
+
+@media (max-width:640px){
+  .hero .wrap{gap:12px}
+  .hero svg.robot{width:70px;height:70px}
+  .pair,.three{grid-template-columns:1fr}
+  .rules{grid-template-columns:32px 1fr}
+  .rules .why{grid-column:2}
+  .rules .n{grid-row:span 2}
+  .tab .d{display:none}
+  .rules .h{display:none}
+  .meta{grid-template-columns:1fr}
+  .howto svg{display:none}
+  .tab{padding:7px 10px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <svg class="robot" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="104" r="92" fill="#fff" opacity=".7"/>
+      <line x1="100" y1="34" x2="100" y2="52" stroke="#6366f1" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="100" cy="30" r="8" fill="#f472b6"/>
+      <rect x="50" y="50" width="100" height="72" rx="24" fill="#818cf8"/>
+      <rect x="62" y="62" width="76" height="48" rx="16" fill="#1e1b4b"/>
+      <circle cx="84" cy="84" r="8" fill="#5eead4"/><circle cx="116" cy="84" r="8" fill="#5eead4"/>
+      <circle cx="86" cy="82" r="2.6" fill="#fff"/><circle cx="118" cy="82" r="2.6" fill="#fff"/>
+      <path d="M88 98 q12 9 24 0" stroke="#5eead4" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <rect x="40" y="76" width="10" height="22" rx="5" fill="#6366f1"/><rect x="150" y="76" width="10" height="22" rx="5" fill="#6366f1"/>
+      <rect x="64" y="126" width="72" height="50" rx="16" fill="#a5b4fc"/>
+      <polygon points="100,34 140,48 100,60 60,48" fill="#1f2a44"/>
+      <rect x="84" y="50" width="32" height="8" fill="#1f2a44"/>
+      <line x1="138" y1="44" x2="140" y2="62" stroke="#f4a20c" stroke-width="3"/><circle cx="140" cy="64" r="4" fill="#f4a20c"/>
+      <path d="M58 140 h38 v34 h-38 a6 6 0 0 1 -6 -6 v-22 a6 6 0 0 1 6 -6z" fill="#fbbf24"/>
+      <path d="M142 140 h-38 v34 h38 a6 6 0 0 0 6 -6 v-22 a6 6 0 0 0 -6 -6z" fill="#f59e0b"/>
+      <rect x="96" y="140" width="8" height="34" fill="#fff"/>
+      <path d="M30 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#f472b6"/>
+      <path d="M170 140 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#14b8a6"/>
+    </svg>
+    <div>
+      <div class="kicker">GROUP DISCUSSION WORKSHEET</div>
+      <h1>AI in <span>Schools</span></h1>
+      <p>How do students in Japan and Vietnam learn with AI?</p>
+      <div class="flags">
+        <svg class="flag" viewBox="0 0 30 20"><use href="#jp"/></svg> Japan
+        <span class="vs">vs</span>
+        <svg class="flag" viewBox="0 0 30 20"><use href="#vn"/></svg> Vietnam
+      </div>
+    </div>
+  </div>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="vn" viewBox="0 0 30 20"><rect width="30" height="20" rx="2" fill="#DA251D"/><polygon fill="#FFDD00" points="15,3 16.76,8.43 22.47,8.43 17.85,11.79 19.62,17.22 15,13.86 10.38,17.22 12.15,11.79 7.53,8.43 13.24,8.43"/></symbol>
+    <symbol id="jp" viewBox="0 0 30 20"><rect width="30" height="20" rx="2" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#BC002D"/></symbol>
+  </defs>
+</svg>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button class="tab start" role="tab" data-target="start" aria-selected="true"><span class="t">START</span><span class="s">Your group</span></button>
+    <button class="tab a" role="tab" data-target="partA" aria-selected="false"><span class="t">PART A</span><span class="s"><span class="d">Our AI Experience · </span><span class="n" data-count="partA"></span></span></button>
+    <button class="tab b" role="tab" data-target="partB" aria-selected="false"><span class="t">PART B</span><span class="s"><span class="d">Thinking Deeper · </span><span class="n" data-count="partB"></span></span></button>
+    <button class="tab c" role="tab" data-target="partC" aria-selected="false"><span class="t">PART C</span><span class="s"><span class="d">Ideal AI School · </span><span class="n" data-count="partC"></span></span></button>
+    <button class="tab send" role="tab" data-target="send" aria-selected="false"><span class="t">SUBMIT</span><span class="s">Check &amp; send</span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+<form id="ws" autocomplete="off" onsubmit="return false">
+
+<!-- ================= START ================= -->
+<section class="panel active" id="start" role="tabpanel">
+  <div class="sec"><span class="tag" style="background:var(--teal)">START</span><h2>Your group</h2></div>
+  <div class="card">
+    <div class="meta">
+      <label>Group # <span class="req">*</span><input type="text" name="group" required placeholder="e.g. 3"></label>
+      <label>Class<input type="text" name="class" placeholder="e.g. 11A2"></label>
+      <label>Date<input type="date" name="date"></label>
+    </div>
+    <label class="lab">Group members (optional)</label>
+    <div class="single"><textarea name="members" rows="2" placeholder="Names, separated by commas"></textarea></div>
+  </div>
+  <div class="card">
+    <div class="sec" style="margin-bottom:8px"><span class="tag" style="background:var(--teal)">HOW IT WORKS</span><h2 style="font-size:18px">Before you start</h2></div>
+    <div class="howto">
+      <ol>
+        <li>You have about <b>25 minutes</b>, roughly <b>3–4 minutes</b> per question.</li>
+        <li>For Questions 1–3, a <b>Vietnamese student answers first</b>, then Japanese students add theirs.</li>
+        <li><b>Everyone speaks</b> at least once per question.</li>
+        <li>Write <b>keywords or short phrases</b> for <b>both countries</b>. Your answers are saved on this device as you type.</li>
+      </ol>
+      <svg width="90" height="90" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="55" r="38" fill="#ccfbf1"/><circle cx="50" cy="55" r="30" fill="#fff" stroke="#14b8a6" stroke-width="6"/><rect x="44" y="6" width="12" height="9" rx="3" fill="#14b8a6"/><path d="M50 55 V34" stroke="#1f2a44" stroke-width="5" stroke-linecap="round"/><path d="M50 55 L64 62" stroke="#ec4899" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="55" r="4" fill="#1f2a44"/></svg>
+    </div>
+    <label class="lab">Useful follow-up questions</label>
+    <div class="chips"><span>"Why do you think that?"</span><span>"Can you give an example?"</span><span>"Is it the same at your school?"</span><span>"What surprised you?"</span></div>
+  </div>
+  <div class="navbtns"><span></span><button type="button" class="btn primary" data-go="partA">Start Part A →</button></div>
+</section>
+
+<!-- ================= PART A ================= -->
+<section class="panel" id="partA" role="tabpanel">
+  <div class="sec"><span class="tag" style="background:var(--blue)">PART A</span><h2>Our AI Experience</h2></div>
+
+  <div class="card">
+    <div class="qhead">
+      <div class="qicon" style="background:#dbeafe"><svg width="30" height="30" viewBox="0 0 40 40"><rect x="4" y="6" width="26" height="18" rx="5" fill="#3b82f6"/><path d="M10 24 l-2 7 8-7z" fill="#3b82f6"/><rect x="14" y="16" width="22" height="16" rx="5" fill="#93c5fd"/><circle cx="20" cy="24" r="1.8" fill="#1e3a8a"/><circle cx="25" cy="24" r="1.8" fill="#1e3a8a"/><circle cx="30" cy="24" r="1.8" fill="#1e3a8a"/></svg></div>
+      <div><div class="k" style="color:var(--blue)">Question 1</div><h3>Your AI habits <span class="vnfirst">Vietnam answers first</span></h3></div>
+    </div>
+    <p class="prompt">Which AI tools do you use for school, and what do you use them for? Are the tools in Japan and Vietnam the same or different?</p>
+    <label class="lab">AI tools we use</label>
+    <div class="pair" data-pair="q1_tools"></div>
+    <label class="lab">What we use them for</label>
+    <div class="pair" data-pair="q1_use"></div>
+  </div>
+
+  <div class="card">
+    <div class="qhead">
+      <div class="qicon" style="background:#ede9fe"><svg width="30" height="30" viewBox="0 0 40 40"><rect x="8" y="4" width="24" height="32" rx="4" fill="#8b5cf6"/><rect x="12" y="10" width="16" height="3" rx="1.5" fill="#fff"/><rect x="12" y="17" width="16" height="3" rx="1.5" fill="#ddd6fe"/><rect x="12" y="24" width="10" height="3" rx="1.5" fill="#ddd6fe"/><circle cx="30" cy="30" r="7" fill="#fbbf24"/><path d="M27 30 l2 2 4-4" stroke="#fff" stroke-width="2" fill="none"/></svg></div>
+      <div><div class="k" style="color:var(--purple)">Question 2</div><h3>Rules at school <span class="vnfirst">Vietnam answers first</span></h3></div>
+    </div>
+    <p class="prompt">What are your school's rules about using AI for homework and assignments? Are they clear and strict, or is AI mostly not mentioned?</p>
+    <label class="lab">Our school's AI rules</label>
+    <div class="pair" data-pair="q2_rules"></div>
+    <label class="lab">Clear or unclear? Strict or relaxed?</label>
+    <div class="pair" data-pair="q2_clear"></div>
+    <label class="lab">Why do the two countries handle this differently?</label>
+    <div class="single"><textarea name="q2_why" rows="2"></textarea></div>
+  </div>
+
+  <div class="card">
+    <div class="qhead">
+      <div class="qicon" style="background:#ccfbf1"><svg width="30" height="30" viewBox="0 0 40 40"><rect x="3" y="5" width="28" height="19" rx="2" fill="#14b8a6"/><rect x="6" y="8" width="22" height="13" fill="#f0fdfa"/><path d="M9 17 l4-4 3 3 5-6" stroke="#14b8a6" stroke-width="2" fill="none"/><circle cx="32" cy="22" r="5" fill="#f59e0b"/><path d="M25 37 a7 7 0 0 1 14 0z" fill="#f59e0b"/></svg></div>
+      <div><div class="k" style="color:var(--teal)">Question 3</div><h3>Teachers and AI <span class="vnfirst">Vietnam answers first</span></h3></div>
+    </div>
+    <p class="prompt">How do your teachers use AI, if at all? Have you noticed AI in your school's learning platforms, such as the apps on Japanese students' school tablets or the online systems Vietnamese schools use?</p>
+    <label class="lab">How teachers use AI</label>
+    <div class="pair" data-pair="q3_teachers"></div>
+    <label class="lab">Learning platforms we use</label>
+    <div class="pair" data-pair="q3_platforms"></div>
+  </div>
+  <div class="navbtns"><button type="button" class="btn" data-go="start">← Back</button><button type="button" class="btn primary" data-go="partB">Next: Part B →</button></div>
+</section>
+
+<!-- ================= PART B ================= -->
+<section class="panel" id="partB" role="tabpanel">
+  <div class="sec"><span class="tag" style="background:var(--pink)">PART B</span><h2>Thinking Deeper</h2></div>
+
+  <div class="card">
+    <div class="qhead">
+      <div class="qicon" style="background:#fef3c7"><svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="16" r="11" fill="#fbbf24"/><rect x="15" y="26" width="10" height="5" rx="1.5" fill="#94a3b8"/><rect x="16" y="32" width="8" height="3" rx="1.5" fill="#64748b"/><path d="M16 17 l3 3 5-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>
+      <div><div class="k" style="color:#d97706">Question 4</div><h3>Learning <i>about</i> AI, not just <i>with</i> AI</h3></div>
+    </div>
+    <p class="prompt">Vietnam is starting nationwide AI lessons from the 2026–2027 school year. Do you learn about how AI works at your school? Should it be a compulsory subject?</p>
+    <label class="lab">What we learn about AI at school</label>
+    <div class="pair" data-pair="q4_learn"></div>
+    <label class="lab">AI should…</label>
+    <div class="choices">
+      <label><input type="radio" name="q4_compulsory" value="be compulsory"><span>be compulsory</span></label>
+      <label><input type="radio" name="q4_compulsory" value="not be compulsory"><span>not be compulsory</span></label>
+    </div>
+    <label class="lab">…because</label>
+    <div class="single"><textarea name="q4_because" rows="2"></textarea></div>
+  </div>
+
+  <div class="card">
+    <div class="qhead">
+      <div class="qicon" style="background:#dcfce7"><svg width="30" height="30" viewBox="0 0 40 40"><rect x="19" y="6" width="2.5" height="28" fill="#16a34a"/><rect x="12" y="33" width="16" height="3" rx="1.5" fill="#16a34a"/><rect x="6" y="9" width="28" height="2.5" rx="1" fill="#16a34a"/><path d="M4 22 l5-10 5 10z" fill="#86efac"/><path d="M26 22 l5-10 5 10z" fill="#86efac"/><path d="M3 22 h12 a6 3 0 0 1 -12 0z" fill="#22c55e"/><path d="M25 22 h12 a6 3 0 0 1 -12 0z" fill="#22c55e"/></svg></div>
+      <div><div class="k" style="color:var(--green)">Question 5</div><h3>Fairness and access</h3></div>
+    </div>
+    <p class="prompt">Does every student in your country have equal access to AI tools (devices, internet, paid apps)? Who might be left behind?</p>
+    <label class="lab">Who has good access?</label>
+    <div class="pair" data-pair="q5_access"></div>
+    <label class="lab">Who might be left behind?</label>
+    <div class="pair" data-pair="q5_behind"></div>
+    <label class="lab">One thing schools could do to help</label>
+    <div class="single"><textarea name="q5_help" rows="2"></textarea></div>
+  </div>
+
+  <div class="card">
+    <div class="qhead">
+      <div class="qicon" style="background:#fee2e2"><svg width="30" height="30" viewBox="0 0 40 40"><circle cx="13" cy="20" r="10" fill="#22c55e"/><path d="M8 20 l3.5 3.5 6.5-7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="28" cy="20" r="10" fill="#ef4444"/><path d="M24 16 l8 8 M32 16 l-8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+      <div><div class="k" style="color:var(--red)">Question 6</div><h3>Cheating or smart learning?</h3></div>
+    </div>
+    <p class="prompt">Where is the line between using AI to <b>learn</b> and using AI to <b>cheat</b>? Agree as a group on one example for each box.</p>
+    <div class="three">
+      <div><span class="cap" style="background:#dcfce7;color:#15803d">Clearly OK</span><textarea name="q6_ok"></textarea></div>
+      <div><span class="cap" style="background:#fee2e2;color:#b91c1c">Clearly NOT OK</span><textarea name="q6_notok"></textarea></div>
+      <div><span class="cap" style="background:#f1f5f9;color:#475569">We disagreed on…</span><textarea name="q6_disagree"></textarea></div>
+    </div>
+    <label class="lab">Did both countries draw the line in the same place?</label>
+    <div class="choices">
+      <label><input type="radio" name="q6_same" value="Yes"><span>Yes</span></label>
+      <label><input type="radio" name="q6_same" value="Partly"><span>Partly</span></label>
+      <label><input type="radio" name="q6_same" value="No"><span>No</span></label>
+    </div>
+  </div>
+  <div class="navbtns"><button type="button" class="btn" data-go="partA">← Part A</button><button type="button" class="btn primary" data-go="partC">Next: Part C →</button></div>
+</section>
+
+<!-- ================= PART C ================= -->
+<section class="panel" id="partC" role="tabpanel">
+  <div class="sec"><span class="tag" style="background:var(--purple)">PART C</span><h2>Design the Ideal AI School</h2></div>
+
+  <div class="card">
+    <div class="qhead">
+      <div class="qicon" style="background:#ede9fe"><svg width="30" height="30" viewBox="0 0 40 40"><path d="M20 3 l4.5 9.5 10.5 1.5 -7.5 7.3 1.8 10.4 -9.3-4.9 -9.3 4.9 1.8-10.4 -7.5-7.3 10.5-1.5z" fill="#8b5cf6"/></svg></div>
+      <div><div class="k" style="color:var(--purple)">Question 7</div><h3>Our AI policy for both countries</h3></div>
+    </div>
+    <p class="prompt">Your group is designing <b>one</b> AI policy for schools in <b>both</b> Japan and Vietnam. Agree on your <b>3 most important rules</b> and explain why.</p>
+    <div class="rules">
+      <span class="h"></span><span class="h">Our rule</span><span class="h">Why it matters</span>
+      <div class="n" style="background:var(--blue)">1</div><textarea name="q7_rule1" placeholder="Rule 1"></textarea><textarea class="why" name="q7_why1" placeholder="Why it matters"></textarea>
+      <div class="n" style="background:var(--teal)">2</div><textarea name="q7_rule2" placeholder="Rule 2"></textarea><textarea class="why" name="q7_why2" placeholder="Why it matters"></textarea>
+      <div class="n" style="background:var(--pink)">3</div><textarea name="q7_rule3" placeholder="Rule 3"></textarea><textarea class="why" name="q7_why3" placeholder="Why it matters"></textarea>
+    </div>
+    <label class="lab">Would this work equally well in both countries? What might change?</label>
+    <div class="single"><textarea name="q7_change" rows="2"></textarea></div>
+  </div>
+
+  <div class="card">
+    <div class="sec" style="margin-bottom:6px"><span class="tag" style="background:var(--amber)">WRAP-UP</span><h2 style="font-size:18px">What we learned</h2></div>
+    <div class="three" style="grid-template-columns:1fr 1fr">
+      <div><span class="cap" style="background:#dcfce7;color:#15803d">Similarities</span><textarea name="wrap_similar" rows="4"></textarea></div>
+      <div><span class="cap" style="background:#e0e7ff;color:#3730a3">Differences</span><textarea name="wrap_different" rows="4"></textarea></div>
+    </div>
+    <label class="lab">One thing that surprised our group</label>
+    <div class="single"><textarea name="wrap_surprise" rows="2"></textarea></div>
+    <label class="lab">One idea from the other country we'd like to try</label>
+    <div class="single"><textarea name="wrap_idea" rows="2"></textarea></div>
+  </div>
+  <div class="navbtns"><button type="button" class="btn" data-go="partB">← Part B</button><button type="button" class="btn primary" data-go="send">Check &amp; submit →</button></div>
+</section>
+
+<!-- ================= SUBMIT ================= -->
+<section class="panel" id="send" role="tabpanel">
+  <div class="sec"><span class="tag" style="background:var(--amber)">SUBMIT</span><h2>Check &amp; send</h2></div>
+  <div class="card">
+    <p class="prompt" style="margin-bottom:6px">Here's how much your group has filled in. Tap a part to go back and finish it.</p>
+    <div class="summary" id="summary"></div>
+    <p class="prompt" style="font-size:14px">You can submit more than once. Each new submission from this device <b>updates</b> your group's earlier answers instead of adding a duplicate.</p>
+    <button type="button" class="btn go" id="submitBtn">Send our answers ✈</button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+  <div class="navbtns"><button type="button" class="btn" data-go="partC">← Part C</button><button type="button" class="btn" id="resetBtn">Start a new group</button></div>
+</section>
+
+</form>
+<div class="saved" id="saved"></div>
+</main>
+<footer>AI in Schools · Japan &amp; Vietnam</footer>
+
+<script>
+/* =========================================================
+   PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
+   (Deploy > New deployment > Web app > copy the URL ending in /exec)
+   ========================================================= */
+const SCRIPT_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+
+const STORE = "ai-schools-worksheet-jp-v1";
+const form = document.getElementById("ws");
+
+/* Build Japan / Vietnam answer pairs */
+document.querySelectorAll("[data-pair]").forEach(el => {
+  const key = el.dataset.pair;
+  el.innerHTML = ["jp","vn"].map(c => `
+    <div class="field ${c}">
+      <span class="cap"><svg class="flag" viewBox="0 0 30 20"><use href="#${c}"/></svg>${c==="jp"?"Japan":"Vietnam"}</span>
+      <textarea name="${key}_${c}" rows="3" aria-label="${key.replace(/_/g," ")} – ${c==="jp"?"Japan":"Vietnam"}"></textarea>
+    </div>`).join("");
+});
+
+/* Tabs */
+const tabs = [...document.querySelectorAll(".tab")];
+function show(id, scroll = true){
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === id));
+  tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.target === id));
+  if (id === "send") renderSummary();
+  const at = tabs.find(t => t.dataset.target === id); if (at) at.scrollIntoView({inline:"center", block:"nearest"});
+  if (scroll) window.scrollTo({top: document.querySelector("nav.tabs").offsetTop, behavior: "smooth"});
+  try { history.replaceState(null, "", "#" + id); } catch(e) {}
+}
+tabs.forEach(t => t.addEventListener("click", () => show(t.dataset.target)));
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) show(g.dataset.go); });
+
+/* Progress per part */
+const PARTS = {partA: "Part A", partB: "Part B", partC: "Part C"};
+function partStats(id){
+  const panel = document.getElementById(id);
+  const names = [...new Set([...panel.querySelectorAll("textarea,input")].map(i => i.name))];
+  const filled = names.filter(n => {
+    const els = form.elements[n];
+    if (els instanceof RadioNodeList) return !!els.value;
+    return els.value.trim() !== "";
+  }).length;
+  return {filled, total: names.length};
+}
+function updateCounts(){
+  Object.keys(PARTS).forEach(id => {
+    const {filled, total} = partStats(id);
+    document.querySelector(`[data-count="${id}"]`).textContent = `${filled}/${total}`;
+    document.querySelector(`.tab[data-target="${id}"]`).classList.toggle("done", filled === total);
+  });
+}
+function renderSummary(){
+  document.getElementById("summary").innerHTML = Object.entries(PARTS).map(([id, label]) => {
+    const {filled, total} = partStats(id);
+    return `<div role="button" tabindex="0" style="cursor:pointer" data-go="${id}"><small>${label}</small><b>${filled}/${total}</b><div class="bar"><i style="width:${Math.round(filled/total*100)}%"></i></div></div>`;
+  }).join("");
+}
+
+/* Save draft on this device */
+function getData(){
+  const d = {};
+  new FormData(form).forEach((v, k) => d[k] = v);
+  return d;
+}
+function save(){
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || "{}");
+    s.data = getData();
+    localStorage.setItem(STORE, JSON.stringify(s));
+    document.getElementById("saved").textContent = "Draft saved on this device · " + new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  } catch(e) {}
+}
+function load(){
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || "{}");
+    Object.entries(s.data || {}).forEach(([k, v]) => {
+      const el = form.elements[k]; if (!el) return;
+      if (el instanceof RadioNodeList) { [...el].forEach(r => r.checked = r.value === v); }
+      else el.value = v;
+    });
+  } catch(e) {}
+}
+function submissionId(){
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || "{}");
+    if (!s.id) { s.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); localStorage.setItem(STORE, JSON.stringify(s)); }
+    return s.id;
+  } catch(e) { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+}
+let t;
+form.addEventListener("input", () => { updateCounts(); clearTimeout(t); t = setTimeout(save, 400); });
+
+/* Submit to Google Sheet */
+const statusEl = document.getElementById("status");
+function setStatus(cls, msg){ statusEl.className = "status show " + cls; statusEl.textContent = msg; }
+document.getElementById("submitBtn").addEventListener("click", async () => {
+  const data = getData();
+  if (!String(data.group || "").trim()) {
+    show("start");
+    const g = form.elements.group; g.focus(); g.reportValidity();
+    return;
+  }
+  if (!SCRIPT_URL || SCRIPT_URL.startsWith("PASTE_")) {
+    setStatus("err", "The teacher hasn't connected the Google Sheet yet (SCRIPT_URL is missing).");
+    return;
+  }
+  data.submission_id = submissionId();
+  data.client_time = new Date().toLocaleString();
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true; setStatus("wait", "Sending…");
+  try {
+    await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) });
+    setStatus("ok", "Sent! 🎉 Your group's answers are in the teacher's sheet. You can still edit and send again.");
+    save();
+  } catch (e) {
+    setStatus("err", "Couldn't send. Check the internet connection and try again. Your answers are still saved here.");
+  } finally { btn.disabled = false; }
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Clear all answers on this device and start a new group?")) return;
+  try { localStorage.removeItem(STORE); } catch(e) {}
+  form.reset(); updateCounts(); statusEl.className = "status"; show("start");
+});
+
+/* Init */
+load();
+if (!form.elements.date.value) form.elements.date.value = new Date().toLocaleDateString("en-CA");
+updateCounts();
+const first = (location.hash || "").slice(1);
+if (document.getElementById(first) && first !== "") show(first, false);
+</script>
+</body>
+</html>
